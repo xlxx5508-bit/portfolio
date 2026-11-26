@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо: парсер каталога в CSV на чистом Python</title>
+<style>
+  :root{--bg:#0d0f14;--card:#141822;--line:rgba(255,255,255,.1);--text:#e9edf5;--muted:#9aa4b8;--accent:#a78bfa;--green:#4ade80}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Inter","Segoe UI",system-ui,sans-serif;padding:0 20px 80px}
+  .wrap{max-width:900px;margin:0 auto}
+  a{color:#c4b5fd}
+  .top{padding:56px 0 34px;border-bottom:1px solid var(--line);margin-bottom:38px}
+  .crumb{font:600 12px/1 sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 14px}
+  .lead{color:var(--muted);max-width:640px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  .stat{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+  .stat b{display:block;font-size:26px;letter-spacing:-.02em}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 16px}
+  p{margin:0 0 14px}
+  code{font:13.5px/1.6 Consolas,"Liberation Mono",monospace;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:5px}
+  pre{margin:0;background:#0a0c11;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font:13px/1.7 Consolas,monospace;color:#cfd6e6}
+  table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:rgba(255,255,255,.04);font:600 11.5px/1.6 sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .in{color:var(--green)}
+  .ord{color:#fbbf24}
+  .note{border-left:3px solid var(--accent);padding:10px 0 10px 16px;color:var(--muted);font-size:14.5px;margin:26px 0}
+  ul{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14.5px}
+  li{margin-bottom:8px}
+  .files{font-size:14px;color:var(--muted)}
+  @media (max-width:640px){.stats{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="crumb" href="index.html">← Портфолио</a>
+    <h1>Парсер каталога в CSV: 12 товаров, ноль зависимостей</h1>
+    <p class="lead">Собирает название, цену, наличие и ссылку со страницы магазина и отдаёт таблицу, которая открывается в Excel двойным кликом. Стандартная библиотека Python, без <code>pip install</code>.</p>
+    <div class="stats">
+      <div class="stat"><b>12</b><span>позиций разобрано</span></div>
+      <div class="stat"><b>9 + 3</b><span>в наличии / под заказ</span></div>
+      <div class="stat"><b>0</b><span>внешних зависимостей</span></div>
+    </div>
+  </div>
+
+  <h2>Результат</h2>
+  <table>
+    <thead><tr><th>Товар</th><th>Цена</th><th>Наличие</th></tr></thead>
+    <tbody>
+      <tr><td>Эфиопия Гуджи</td><td>1 190 ₽</td><td class="in">В наличии</td></tr>
+      <tr><td>Бразилия Серрадо</td><td>890 ₽</td><td class="in">В наличии</td></tr>
+      <tr><td>Кения Ньери</td><td>1 390 ₽</td><td class="ord">Под заказ</td></tr>
+      <tr><td>Матча церемониальная</td><td>1 490 ₽</td><td class="in">В наличии</td></tr>
+      <tr><td>Набор «Утро»</td><td>2 490 ₽</td><td class="ord">Под заказ</td></tr>
+      <tr><td colspan="3" style="color:var(--muted);font-size:13px">…и ещё 7 строк в result.csv</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">Сумма прайса 13 290 ₽, средняя цена 1 108 ₽, минимум 460 ₽ (Эрл Грей), максимум 2 490 ₽ (набор «Утро»). Статистика считается в том же прогоне.</p>
+
+  <h2>Как работает</h2>
+  <ul>
+    <li><b>HTMLParser из стандартной библиотеки</b> идёт по тегам и держит стек открытых элементов с их классами.</li>
+    <li>Внутри <code>&lt;article class="card"&gt;</code> поля берутся по классам: <code>name</code>, <code>price</code>, <code>stock</code>, <code>link</code>. Чужой текст — описание, старая цена <code>old-price</code> — не попадает.</li>
+    <li>Цена чистится регуляркой: <code>«1 190 ₽»</code> и неразрывный пробел превращаются в <code>1190</code>.</li>
+    <li>CSV пишется в <code>utf-8-sig</code> с <code>;</code>: Excel понимает кириллицу без импорта.</li>
+  </ul>
+
+  <pre><span style="color:#5b6478"># выбор поля по классу, без селекторов и зависимостей</span>
+field = <span style="color:#67e8f9">None</span>
+<span style="color:#c084fc">for</span> f <span style="color:#c084fc">in</span> (<span style="color:#86efac">"name"</span>, <span style="color:#86efac">"price"</span>, <span style="color:#86efac">"stock"</span>, <span style="color:#86efac">"link"</span>):
+    <span style="color:#c084fc">if</span> f <span style="color:#c084fc">in</span> classes:
+        field = f
+
+<span style="color:#c084fc">if</span> tag == <span style="color:#86efac">"article"</span> <span style="color:#c084fc">and</span> <span style="color:#86efac">"card"</span> <span style="color:#c084fc">in</span> classes:
+    self.card = {<span style="color:#86efac">"name"</span>: <span style="color:#86efac">""</span>, <span style="color:#86efac">"price"</span>: <span style="color:#86efac">""</span>,
+                 <span style="color:#86efac">"stock"</span>: <span style="color:#86efac">""</span>, <span style="color:#86efac">"link"</span>: <span style="color:#86efac">""</span>}</pre>
+
+  <h2>Где не сработает</h2>
+  <ul>
+    <li>Каталог рендерится JavaScript'ом — парсер увидит пустую страницу, нужен браузерный рендер.</li>
+    <li>Разметка меняется — классы карточек настраиваются под каждый сайт, это 10–20 минут работы.</li>
+    <li>Капча, авторизация и персональные данные — не обхожу и не собираю.</li>
+  </ul>
+
+  <p class="files">Файлы: <code>parse.py</code>, <code>sample.html</code> (страница-пример), <code>result.csv</code>, <code>README.md</code>. Запуск: <code>python parse.py</code>.</p>
+</div>
+</body>
+</html>

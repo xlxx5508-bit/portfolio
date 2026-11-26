@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Чай и кофе — каталог</title>
+<style>
+  body{font-family:"Inter",system-ui,sans-serif;margin:0;background:#faf7f2;color:#22201d}
+  .head{padding:28px 24px;border-bottom:1px solid #e5ddd2;background:#fff}
+  .head h1{margin:0;font-size:24px}
+  .head p{margin:6px 0 0;color:#7b7468;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px;max-width:960px;margin:0 auto}
+  .card{border:1px solid #e5ddd2;border-radius:14px;padding:18px;background:#fff}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .price{font-weight:700;font-size:18px;color:#2f6b4f}
+  .old-price{color:#a89f92;text-decoration:line-through;font-size:13px;margin-right:8px}
+  .stock{display:inline-block;margin-top:10px;font-size:12px;padding:3px 9px;border-radius:999px;background:#e8f3ec;color:#2f6b4f}
+  .stock.order{background:#f7efe0;color:#966a24}
+  .card a{display:block;margin-top:12px;font-size:13px;color:#4a6fa5;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="background:#fff4e5;border-bottom:1px solid #f0d9b8;color:#7a5a2a;font:13px/1.5 'Inter',system-ui,sans-serif;padding:10px 24px;text-align:center">
+  Демо-страница для парсера из портфолио. Ссылки «Подробнее» ведут на несуществующие страницы — это тестовые данные.
+</div>
+<header class="head">
+  <h1>Чай и кофе</h1>
+  <p>Каталог на неделю · цены указаны за упаковку</p>
+</header>
+<main class="grid">
+
+  <article class="card">
+    <h3 class="name">Эфиопия Гуджи</h3>
+    <div class="price">1 190 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/ethiopia-guji">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Бразилия Серрадо</h3>
+    <div class="price">890 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/brazil-cerrado">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Колумбия Уила</h3>
+    <div class="price">990 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/colombia-huila">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Кения Ньери</h3>
+    <div class="price">1 390 ₽</div>
+    <span class="stock order">Под заказ</span>
+    <a class="link" href="/product/kenya-nyeri">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Гватемала Антигуа</h3>
+    <div class="price">1 290 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/guatemala-antigua">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Сенча, зелёный чай</h3>
+    <div class="price">540 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/sencha">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Дарджилинг</h3>
+    <div class="price">780 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/darjeeling">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Эрл Грей</h3>
+    <div class="price">460 ₽</div>
+    <span class="stock order">Под заказ</span>
+    <a class="link" href="/product/earl-grey">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Пуэр Шу</h3>
+    <div class="price">1 090 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/puer-shu">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Матча церемониальная</h3>
+    <span class="old-price">1 790 ₽</span>
+    <div class="price">1 490 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/matcha">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Набор «Утро»</h3>
+    <div class="price">2 490 ₽</div>
+    <span class="stock order">Под заказ</span>
+    <a class="link" href="/product/set-morning">Подробнее</a>
+  </article>
+
+  <article class="card">
+    <h3 class="name">Колд брю концентрат</h3>
+    <div class="price">690 ₽</div>
+    <span class="stock in">В наличии</span>
+    <a class="link" href="/product/cold-brew">Подробнее</a>
+  </article>
+
+</main>
+</body>
+</html>

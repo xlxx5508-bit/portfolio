@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вадим — сайты, скрипты, автоматизация</title>
+<!--
+  Данные подставлены: Вадим, Telegram @XlXUI0.
+  Реквизиты для оплаты на сайте сознательно не публикуются: на Kwork выплата
+  настраивается в разделе «Финансы», а реквизиты покупателю не показываются.
+  Ссылки на демо-работы работают, если папка works лежит рядом с этим файлом.
+-->
+<style>
+  :root{
+    --bg:#0b0c10;
+    --bg-soft:#11131a;
+    --card:#151822;
+    --line:rgba(255,255,255,.09);
+    --text:#eef1f7;
+    --muted:#98a0b3;
+    --accent:#8b5cf6;
+    --accent-2:#22d3ee;
+    --radius:18px;
+    --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);
+    padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.02);
+  }
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px var(--accent-2)}
+  h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.02em}
+  h1{font-size:clamp(36px,6vw,68px);font-weight:800}
+  h2{font-size:clamp(26px,3.6vw,40px);font-weight:750}
+  h3{font-size:19px;font-weight:650}
+  p{margin:0}
+  section{padding:96px 0;position:relative}
+  .muted{color:var(--muted)}
+  .grad{
+    background:linear-gradient(100deg,#a78bfa 0%,#22d3ee 55%,#a3e635 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(11,12,16,.72);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s, background .3s;
+  }
+  header.scrolled{border-bottom-color:var(--line);background:rgba(11,12,16,.9)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em}
+  .logo-mark{
+    width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#0b0c10;font-weight:800;font-size:15px;
+  }
+  .nav-links{display:flex;gap:28px;font-size:14.5px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .nav-cta{
+    font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;
+    background:var(--text);color:#0b0c10;transition:transform .2s,opacity .2s;
+  }
+  .nav-cta:hover{transform:translateY(-1px);opacity:.9}
+  @media (max-width:820px){.nav-links{display:none}}
+  /* ---------- hero ---------- */
+  .hero{padding:110px 0 90px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-20% -10% auto -10%;height:620px;
+    background:
+      radial-gradient(600px 300px at 18% 20%,rgba(139,92,246,.28),transparent 70%),
+      radial-gradient(520px 280px at 82% 10%,rgba(34,211,238,.18),transparent 70%);
+    filter:blur(10px);pointer-events:none;
+  }
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:center}
+  .hero h1{margin:22px 0 20px}
+  .hero-sub{font-size:18px;color:var(--muted);max-width:520px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:14px 24px;border-radius:999px;font-weight:650;font-size:15px;
+    transition:transform .2s,box-shadow .2s,background .2s;
+  }
+  .btn-primary{background:linear-gradient(135deg,#8b5cf6,#6d3ff0);color:#fff;box-shadow:0 12px 30px -12px rgba(139,92,246,.9)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.02)}
+  .btn-ghost:hover{background:rgba(255,255,255,.06)}
+  .hero-facts{display:flex;gap:34px;margin-top:46px;flex-wrap:wrap}
+  .fact b{display:block;font-size:24px;font-weight:750;letter-spacing:-.02em}
+  .fact span{font-size:13px;color:var(--muted)}
+  .code-card{
+    position:relative;border-radius:var(--radius);border:1px solid var(--line);
+    background:linear-gradient(180deg,#12141c,#0e1016);
+    box-shadow:0 30px 80px -40px rgba(0,0,0,.9);
+    overflow:hidden;
+  }
+  .code-bar{display:flex;gap:7px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .code-bar i{width:10px;height:10px;border-radius:50%;background:#2a2f3d}
+  .code-bar i:nth-child(1){background:#ff5f57}.code-bar i:nth-child(2){background:#febc2e}.code-bar i:nth-child(3){background:#28c840}
+  pre{margin:0;padding:20px 20px 24px;font:13.5px/1.75 "SFMono-Regular",Consolas,"Liberation Mono",monospace;color:#c9d1e4;overflow-x:auto}
+  .c-key{color:#c084fc}.c-str{color:#86efac}.c-com{color:#5b6478}.c-fn{color:#67e8f9}.c-num{color:#fbbf24}
+  /* ---------- cards ---------- */
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:44px;flex-wrap:wrap}
+  .section-head p{color:var(--muted);max-width:520px}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{
+    border:1px solid var(--line);border-radius:var(--radius);padding:28px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    transition:transform .25s,border-color .25s,background .25s;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.45);background:linear-gradient(180deg,rgba(139,92,246,.10),rgba(255,255,255,.012))}
+  .card-ico{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:18px;
+    background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.25);
+  }
+  .card-ico svg{width:22px;height:22px;stroke:#c4b5fd;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .card p{color:var(--muted);font-size:14.5px;margin-top:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .chip{font-size:12px;color:#b8c0d4;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+  /* ---------- works ---------- */
+  .works{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .work{
+    display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;background:var(--card);transition:transform .25s,border-color .25s;
+  }
+  .work:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.45)}
+  .work-art{height:168px;position:relative;overflow:hidden;display:grid;place-items:center}
+  .work:nth-child(1) .work-art{background:linear-gradient(135deg,#2b1b47,#14313b)}
+  .work:nth-child(2) .work-art{background:linear-gradient(135deg,#12331f,#20233a)}
+  .work:nth-child(3) .work-art{background:linear-gradient(135deg,#332012,#1d2440)}
+  .work-art span{
+    font:700 13px/1 "SFMono-Regular",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(255,255,255,.5);border:1px dashed rgba(255,255,255,.22);padding:12px 16px;border-radius:10px;
+  }
+  .work-art::after{
+    content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);
+    top:-90px;right:-70px;
+  }
+  .work-body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .work-body p{color:var(--muted);font-size:14px}
+  .work-link{margin-top:auto;padding-top:14px;font-size:14px;font-weight:600;color:#a5b4fc;display:inline-flex;align-items:center;gap:6px}
+  .work-link:hover{color:#c7d2fe}
+  /* ---------- prices ---------- */
+  .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+  .price{
+    border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;
+    display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);
+  }
+  .price.hot{border-color:rgba(139,92,246,.5);background:linear-gradient(180deg,rgba(139,92,246,.12),transparent);position:relative}
+  .price.hot::before{
+    content:"чаще всего берут";position:absolute;top:-12px;left:26px;
+    font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#0b0c10;padding:4px 10px;border-radius:999px;
+  }
+  .price b{font-size:34px;font-weight:800;letter-spacing:-.03em}
+  .price ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px;color:var(--muted);flex:1}
+  .price li{display:flex;gap:10px}
+  .price li::before{content:"✓";color:#22d3ee;font-weight:700}
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+  .step{border-top:1px solid var(--line);padding-top:20px;counter-increment:s}
+  .step::before{content:"0" counter(s);display:block;font:800 13px/1 monospace;color:var(--accent);margin-bottom:12px;letter-spacing:.1em}
+  .step p{color:var(--muted);font-size:14px;margin-top:8px}
+  /* ---------- contact ---------- */
+  .contact{
+    border:1px solid var(--line);border-radius:26px;padding:clamp(28px,5vw,56px);
+    background:
+      radial-gradient(700px 240px at 15% 0%,rgba(139,92,246,.20),transparent 70%),
+      radial-gradient(600px 220px at 90% 100%,rgba(34,211,238,.14),transparent 70%),
+      var(--bg-soft);
+    display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;
+  }
+  .contact-links{display:flex;flex-direction:column;gap:10px}
+  .contact-link{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border:1px solid var(--line);border-radius:14px;padding:15px 18px;
+    background:rgba(0,0,0,.25);transition:border-color .2s,background .2s;
+  }
+  .contact-link:hover{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.08)}
+  .contact-link small{color:var(--muted);font-size:12px;display:block}
+  .contact-link span{font-weight:600;font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13.5px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .code-card{max-width:560px}
+    .works,.prices{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .contact{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    section{padding:70px 0}
+    .hero{padding:70px 0 60px}
+    .cards,.works,.prices,.steps{grid-template-columns:1fr}
+    .hero-facts{gap:24px}
+    .nav-cta{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="logo-mark">В</span>Вадим</a>
+    <nav class="nav-links">
+      <a href="#services">Услуги</a>
+      <a href="#works">Работы</a>
+      <a href="#prices">Цены</a>
+      <a href="#process">Как работаю</a>
+    </nav>
+    <a class="nav-cta" href="https://t.me/XlXUI0" target="_blank" rel="noopener">Написать</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Свободен для задач</span>
+        <h1>Сайты, скрипты и&nbsp;<span class="grad">автоматизация</span> без лишней воды</h1>
+        <p class="hero-sub">Делаю лендинги, чиню ошибки в коде, пишу парсеры и автоматизирую рутину в Excel. Беру небольшие задачи и довожу до результата, который можно проверить.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://t.me/XlXUI0" target="_blank" rel="noopener">
+            Обсудить задачу
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#works">Смотреть работы</a>
+        </div>
+        <div class="hero-facts">
+          <div class="fact"><b>от 500 ₽</b><span>стоимость задачи</span></div>
+          <div class="fact"><b>1–2 дня</b><span>обычный срок</span></div>
+          <div class="fact"><b>Python · JS</b><span>основной стек</span></div>
+        </div>
+      </div>
+
+      <div class="code-card" aria-hidden="true">
+        <div class="code-bar"><i></i><i></i><i></i></div>
+<pre><span class="c-com"># быстрый фикс: цены с запятой</span>
+<span class="c-key">def</span> <span class="c-fn">to_price</span>(s):
+    s = s.<span class="c-fn">replace</span>(<span class="c-str">"\u00a0"</span>, <span class="c-str">""</span>).<span class="c-fn">replace</span>(<span class="c-str">" "</span>, <span class="c-str">""</span>)
+    s = s.<span class="c-fn">replace</span>(<span class="c-str">","</span>, <span class="c-str">"."</span>).<span class="c-fn">replace</span>(<span class="c-str">"₽"</span>, <span class="c-str">""</span>)
+    <span class="c-key">return</span> <span class="c-fn">float</span>(s)
+
+<span class="c-key">for</span> row <span class="c-key">in</span> rows:
+    total += <span class="c-fn">to_price</span>(row[<span class="c-str">"price"</span>]) * row[<span class="c-str">"qty"</span>]
+
+<span class="c-fn">print</span>(<span class="c-str">f"Итого: {total:,.2f} ₽"</span>)  <span class="c-com"># 128 450,00 ₽</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2>Чем могу помочь</h2>
+        </div>
+        <p>Четыре направления, в которых разбираюсь лучше всего. Если задача не из списка — напишите, скажу честно, возьмусь или нет.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></div>
+          <h3>Лендинги и сайты</h3>
+          <p>Одностраничник под услугу или товар: адаптив под телефон, аккуратная типографика, формы и кнопки связи. Отдаю готовый HTML, который можно положить на любой хостинг.</p>
+          <div class="chips"><span class="chip">HTML/CSS</span><span class="chip">JavaScript</span><span class="chip">адаптив</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></div>
+          <h3>Исправление ошибок в коде</h3>
+          <p>Скрипт падает, считает не то или работает только на вашем компьютере? Нахожу причину, исправляю и объясняю человеческим языком, что было не так.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">JS</span><span class="chip">разбор причины</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></div>
+          <h3>Парсинг и Excel</h3>
+          <p>Собираю данные с сайтов и из прайсов в аккуратную таблицу: убираю дубли, привожу цены к числам, считаю итоги. На выходе — файл, с которым можно работать.</p>
+          <div class="chips"><span class="chip">парсеры</span><span class="chip">CSV/Excel</span><span class="chip">отчёты</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4.5"/></svg></div>
+          <h3>Автоматизация рутины</h3>
+          <p>Переименовать сотню файлов, собрать отчёт по папке, разложить документы по датам — всё, что вы делаете руками каждый месяц, можно делать одной командой.</p>
+          <div class="chips"><span class="chip">скрипты</span><span class="chip">Windows</span><span class="chip">по расписанию</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><h2>Демо-работы</h2></div>
+        <p>Три примера, собранные с нуля: лендинг, разбор и починка багов, парсер в CSV. Каждый можно открыть и потрогать.</p>
+      </div>
+      <div class="works">
+        <a class="work reveal" href="landing-coffee.html">
+          <div class="work-art"><span>landing / css</span></div>
+          <div class="work-body">
+            <h3>Лендинг кофейни «Зерно»</h3>
+            <p>Одностраничник с меню, блоком доставки и формой. Свёрстан без внешних библиотек, корректно смотрится на телефоне.</p>
+            <span class="work-link">Открыть демо →</span>
+          </div>
+        </a>
+
+        <a class="work reveal" href="script-fix.html">
+          <div class="work-art"><span>python / bugfix</span></div>
+          <div class="work-body">
+            <h3>Починка скрипта отчёта</h3>
+            <p>Скрипт падал на кириллице, ценах с запятой и делении на ноль. Разбор каждой ошибки «до/после» и рабочий результат.</p>
+            <span class="work-link">Смотреть разбор →</span>
+          </div>
+        </a>
+
+        <a class="work reveal" href="parser.html">
+          <div class="work-art"><span>python / parser</span></div>
+          <div class="work-body">
+            <h3>Парсер прайса в CSV</h3>
+            <p>Разбирает HTML-страницу магазина: название, цена, наличие. Чистит «1 990 ₽» до числа и считает статистику.</p>
+            <span class="work-link">Смотреть демо →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="prices">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><h2>Цены</h2></div>
+        <p>Фиксированная цена до начала работы: обсудили задачу — назвал сумму. Доплат «по ходу» не бывает.</p>
+      </div>
+      <div class="prices">
+        <article class="price reveal">
+          <h3>Мелкая задача</h3>
+          <b>500 ₽</b>
+          <ul>
+            <li>Исправить одну ошибку в скрипте</li>
+            <li>Поправить вёрстку или текст на сайте</li>
+            <li>Небольшой скрипт под задачу</li>
+            <li>Срок: до 1 дня</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://t.me/XlXUI0" target="_blank" rel="noopener">Заказать</a>
+        </article>
+
+        <article class="price hot reveal">
+          <h3>Задача под ключ</h3>
+          <b>1 000 ₽</b>
+          <ul>
+            <li>Лендинг на 1–2 экрана</li>
+            <li>Парсер в таблицу</li>
+            <li>Починка скрипта с разбором причин</li>
+            <li>Срок: 1–2 дня</li>
+          </ul>
+          <a class="btn btn-primary" href="https://t.me/XlXUI0" target="_blank" rel="noopener">Заказать</a>
+        </article>
+
+        <article class="price reveal">
+          <h3>Больше объёма</h3>
+          <b>от 2 000 ₽</b>
+          <ul>
+            <li>Многостраничный сайт</li>
+            <li>Автоматизация с расписанием</li>
+            <li>Парсер нескольких источников</li>
+            <li>Срок: обсуждаем</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://t.me/XlXUI0" target="_blank" rel="noopener">Обсудить</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><h2>Как проходит работа</h2></div>
+        <p>Без созвонов на час и непонятных сроков. Четыре шага от заявки до результата.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Задача</h3><p>Пишете, что нужно получить. Если есть файлы или код — присылаете, смотрю.</p></div>
+        <div class="step reveal"><h3>Оценка</h3><p>Говорю цену и срок. Если задача мне не подходит — скажу сразу.</p></div>
+        <div class="step reveal"><h3>Работа</h3><p>Делаю и показываю промежуточный результат, чтобы не уйти не туда.</p></div>
+        <div class="step reveal"><h3>Сдача</h3><p>Отдаю файлы, инструкцию и правки в рамках задачи. Оплата после проверки.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact reveal">
+        <div>
+          <span class="eyebrow">Отвечаю в течение дня</span>
+          <h2 style="margin:20px 0 14px">Расскажите, что нужно сделать</h2>
+          <p class="muted" style="max-width:460px">Опишите задачу в двух предложениях — я скажу, реально ли это, сколько будет стоить и когда будет готово.</p>
+        </div>
+        <div class="contact-links">
+          <a class="contact-link" href="https://t.me/XlXUI0" target="_blank" rel="noopener">
+            <div><small>Telegram — быстрее всего</small><span>@XlXUI0</span></div>
+            <span>→</span>
+          </a>
+          <a class="contact-link" href="https://t.me/XlXUI0" target="_blank" rel="noopener">
+            <div><small>Оплата</small><span>Сбербанк · реквизиты в переписке</span></div>
+            <span>→</span>
+          </a>
+          <a class="contact-link" href="portfolio-30s.mp4" target="_blank" rel="noopener">
+            <div><small>Видео-презентация</small><span>30 секунд о том, что делаю</span></div>
+            <span>→</span>
+          </a>
+          <a class="contact-link" href="https://kwork.ru" target="_blank" rel="noopener">
+            <div><small>Заказы через сервис</small><span>Профиль на Kwork</span></div>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> Вадим · сайты и скрипты</span>
+    <span>Сделано вручную: HTML, CSS, немного JavaScript</span>
+  </div>
+</footer>
+
+<script>
+  const header = document.querySelector('header');
+  addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 8), {passive:true});
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 4) * 70 + 'ms';
+    io.observe(el);
+  });
+</script>
+</body>
+</html>

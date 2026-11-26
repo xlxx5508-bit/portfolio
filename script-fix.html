@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор: починка скрипта отчёта на Python</title>
+<style>
+  :root{--bg:#0d0f14;--card:#141822;--line:rgba(255,255,255,.1);--text:#e9edf5;--muted:#9aa4b8;--red:#f87171;--green:#4ade80;--accent:#a78bfa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Inter","Segoe UI",system-ui,sans-serif;padding:0 20px 80px}
+  .wrap{max-width:900px;margin:0 auto}
+  a{color:#c4b5fd}
+  .top{padding:56px 0 34px;border-bottom:1px solid var(--line);margin-bottom:38px}
+  .crumb{font:600 12px/1 sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 14px}
+  .lead{color:var(--muted);max-width:620px;margin:0}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--muted)}
+  .meta span{border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 16px}
+  p{margin:0 0 14px}
+  code{font:13.5px/1.6 Consolas,"Liberation Mono",monospace;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:5px}
+  pre{margin:0;background:#0a0c11;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font:13.5px/1.65 Consolas,monospace;color:#cfd6e6}
+  .bug{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px 24px;margin-bottom:14px}
+  .bug h3{margin:0 0 12px;font-size:17px;display:flex;gap:10px;align-items:baseline}
+  .num{font:700 12px/1 monospace;color:var(--accent);border:1px solid rgba(167,139,250,.4);border-radius:6px;padding:4px 7px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .cols .before,.cols .after{border-radius:10px;padding:12px 14px;font-size:13.5px}
+  .before{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.22)}
+  .after{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.22)}
+  .cols b{display:block;font:700 10.5px/1 sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+  .before b{color:var(--red)}.after b{color:var(--green)}
+  .cols code{background:none;padding:0;font-size:13px}
+  .why{color:var(--muted);font-size:14.5px;margin-top:12px}
+  .result{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .panel h3{margin:0;padding:5px 16px;font:600 12px/1.8 sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.04);color:var(--muted)}
+  .note{border-left:3px solid var(--accent);padding:10px 0 10px 16px;color:var(--muted);font-size:14.5px;margin:26px 0}
+  @media (max-width:720px){.cols,.result{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="crumb" href="index.html">← Портфолио</a>
+    <h1>Скрипт отчёта падал на выгрузке из 1С. Пять ошибок — пять исправлений</h1>
+    <p class="lead">Задача: скрипт считает выручку из <code>sales.csv</code> и сохраняет отчёт по месяцам. На реальной выгрузке он не доходил до конца, а после «быстрой правки» выдавал неверную сумму.</p>
+    <div class="meta"><span>Python 3.10</span><span>стандартная библиотека</span><span>cp1251 → Excel</span><span>файлы: 3</span></div>
+  </div>
+
+  <h2>Найденные ошибки</h2>
+
+  <article class="bug">
+    <h3><span class="num">01</span> Кодировка не задана</h3>
+    <div class="cols">
+      <div class="before"><b>было</b><code>open("sales.csv")</code><br>UnicodeDecodeError на UTF-8 локали, <code>KeyError: 'Цена'</code> на западной</div>
+      <div class="after"><b>стало</b><code>open(path, encoding=enc, newline="")</code><br>перебор <code>utf-8-sig</code> → <code>cp1251</code></div>
+    </div>
+    <p class="why">На Windows <code>open()</code> без <code>encoding</code> использует локаль, а выгрузка из 1С обычно в <code>cp1251</code>. Самое неприятное — второй сценарий: байты декодируются без ошибки, но в кракозябры, и заголовок «Цена» перестаёт совпадать с ключом. На машине, где проверялась эта работа (локаль <code>cp1252</code>), <code>buggy_report.py</code> падает именно так: <code>KeyError: 'Цена'</code>.</p>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">02</span> Цена «2 190,00» не превращается в число</h3>
+    <div class="cols">
+      <div class="before"><b>было</b><code>float("2 190,00")</code><br>ValueError: could not convert string to float</div>
+      <div class="after"><b>стало</b><code>to_money("2\u00a0190,00")</code> → <code>2190.0</code><br>убираем пробелы и ₽, запятую меняем на точку</div>
+    </div>
+    <p class="why">В выгрузках 1С тысячи разделены обычным или неразрывным пробелом, а дробная часть — запятой. Обрабатываются оба варианта пробела и суффикс валюты.</p>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">03</span> Деление вместо умножения и нулевое количество</h3>
+    <div class="cols">
+      <div class="before"><b>было</b><code>total += price / qty</code><br>бессмыслица, плюс ZeroDivisionError на строке с qty = 0</div>
+      <div class="after"><b>стало</b><code>if qty &lt;= 0: skipped += 1; continue</code><br><code>amount = price * qty</code></div>
+    </div>
+    <p class="why">Возврат товара в выгрузке приходит строкой с нулевым количеством — это штатная ситуация, а не повод падать. Строка пропускается, в консоль выводится предупреждение.</p>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">04</span> Месяц вырезался срезом строки</h3>
+    <div class="cols">
+      <div class="before"><b>было</b><code>key = r["Дата"][3:5]</code><br>работает только на одном формате, не сортируется</div>
+      <div class="after"><b>стало</b><code>datetime.strptime(d, "%d.%m.%Y")</code><br>ключ <code>2026-01</code></div>
+    </div>
+    <p class="why">Срез жёстко привязан к позиции символов. Разбор даты понимает формат явно и сразу даёт ключ, который корректно сортируется.</p>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">05</span> Пустые строки в CSV и кракозябры в Excel</h3>
+    <div class="cols">
+      <div class="before"><b>было</b><code>open("report.csv", "w")</code><br>лишний <code>\r</code> в каждой строке, Excel ломает кириллицу</div>
+      <div class="after"><b>стало</b><code>open(..., "w", encoding="utf-8-sig", newline="")</code><br>открывается двойным кликом</div>
+    </div>
+    <p class="why">На Windows текстовый режим добавляет <code>\r\n</code> поверх своего же <code>\n</code>. BOM в начале файла сообщает Excel, что это UTF-8.</p>
+  </article>
+
+  <h2>Результат</h2>
+  <div class="result">
+    <div class="panel">
+      <h3>Консоль</h3>
+      <pre>$ python fixed_report.py
+строка 6: количество 0, пропускаю
+Итого: 29 670,00 ₽
+Пропущено строк: 1
+Отчёт сохранён в report.csv</pre>
+    </div>
+    <div class="panel">
+      <h3>report.csv</h3>
+      <pre>Показатель;Значение
+Итого, руб;29 670,00
+2026-01;9 890,00
+2026-02;19 780,00</pre>
+    </div>
+  </div>
+
+  <p class="note">Проверено на 9 строках выгрузки: январь — 9 890 ₽, февраль — 19 780 ₽, итого 29 670 ₽. Сходится с пересчётом вручную. В папке лежат <code>buggy_report.py</code> (воспроизводит ошибки), <code>fixed_report.py</code> и <code>README.md</code> с таблицей правок.</p>
+
+  <h2>Что было в исходном скрипте</h2>
+  <pre><span style="color:#5b6478"># фрагмент buggy_report.py — все пять проблем в одном месте</span>
+with open("sales.csv") as f:              <span style="color:#f87171"># 1: нет encoding</span>
+    rows = list(csv.DictReader(f, delimiter=";"))
+
+for r in rows:
+    price = float(r["Цена"])              <span style="color:#f87171"># 2: "2 190,00"</span>
+    qty = int(r["Количество"])
+    total += price / qty                  <span style="color:#f87171"># 3: деление и qty=0</span>
+
+for r in rows:
+    key = r["Дата"][3:5]                  <span style="color:#f87171"># 4: срез строки</span>
+
+with open("report.csv", "w") as out:      <span style="color:#f87171"># 5: newline и BOM</span></pre>
+</div>
+</body>
+</html>
